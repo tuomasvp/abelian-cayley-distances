@@ -1,0 +1,11 @@
+root law 4 2 (1, 1) root pairs 4 good tuples 3
+root law 6 3 (1, 4) root pairs 9 good tuples 4
+root law 8 4 (1, 6) root pairs 16 good tuples 5
+root law 9 3 (1,) root pairs 3 good tuples 6
+root law 10 3 (1, 5) root pairs 9 good tuples 7
+root law 12 6 (1, 2) root pairs 36 good tuples 8
+amplification directed before 60 after 64 cases 128 nonzero carries 128
+amplification undirected before 58 after 64 cases 128 nonzero carries 128
+two-reserve corrections 36864
+repair directed before 307 after 322 identities 414736 nonzero corrections 156168 directed repairs 1352
+repair undirected before 314 after 322 identities 414736 nonzero corrections 151048 directed repairs 0

@@ -1,0 +1,542 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\ord}{\operatorname{ord}}
+
+\title{\textbf{Distances in Random Abelian Cayley Graphs:\\One Entropy Minimum for Typical Distance and Diameter}}
+\author{Tuomas Peronvuo\\{\normalsize Independent Researcher}}
+\date{December 22, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a finite abelian group $G$ of order $n$, let $Z_1, \dots, Z_k$ be independent uniform generators of a random Cayley graph $G_k$. Suppose $k \to \infty$, $k = O(\log n)$, and $s = k - d(G) \to \infty$, where $d(G)$ denotes the minimum number of generators of $G$. We establish a single deterministic variational formula $k a(G, k, \mathcal{A})$ governing both the typical graph distance and the diameter, with relative error tending to zero in probability, for both the directed ($\mathcal{A} = \Z_{\ge 0}$) and undirected ($\mathcal{A} = \Z$) metrics. In particular, the ratio of diameter to typical distance converges to $1$ in probability (defining the ratio arbitrarily off the generation event). The scale $a$ minimizes $\E|X|$ over single-coordinate integer distributions $X \in \mathcal{A}$ simultaneously satisfying the quotient entropy constraints $H(X \bmod q) \ge \frac{1}{k}\log|G/qG|$ for every $q \ge 0$. In the sublogarithmic proportional-excess regime $k = o(\log n)$ and $k - d(G) \asymp k$, the formula evaluates explicitly to $k n^{1/k}/e$ (directed) and $k n^{1/k}/(2e)$ (undirected). These results resolve Conjecture~1 (typical distance) and the accompanying diameter question in \S8 of Hermon and Olesker-Taylor (\emph{Annals of Applied Probability}, 2023).
+
+Three structural mechanisms drive the proof: (i) an exact uniformization construction enforcing exact marginal uniformity at all nearly saturated arithmetic quotients while retaining a uniform entropy surplus elsewhere; (ii) a Fourier-analytic $L^2$ estimate split by character order that yields an exponentially small uncovered fraction $e^{-c_\epsilon k}$ at a rate independent of reserved generator parameters; and (iii) a random-root carry-amplification coupling that converts almost-complete coverage into full coverage of $G$ while preserving the exact i.i.d.\ uniform generator law, even when discarding a fixed number of generators would alter the leading distance scale. We also construct an explicit family of groups demonstrating that all quotient constraints must be satisfied by a single distribution: separate quotient optimization underestimates the true distance by a limiting factor strictly between $1.0876$ and $1.0878$. All arguments are unconditional.
+\end{abstract}
+
+\tableofcontents
+
+% ==============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% ==============================================================================
+
+Let $G$ be a finite abelian group of order $n$, written additively, with minimal generating set size $d(G)$. Sample $Z = (Z_1, \dots, Z_k)$ independently and uniformly from $G$ with replacement, and consider the resulting random Cayley graph $G_k$. Write
+\[
+Z v = \sum_{i=1}^k v_i Z_i, \qquad
+A_q = |G / qG| \ \ (q \ge 1), \qquad
+A_0 = n, \qquad
+B = n^{1/k}, \qquad
+s = k - d(G).
+\]
+All logarithms are natural and $H(\cdot)$ denotes Shannon entropy in nats. Take $\mathcal{A} = \Z_{\ge 0}$ for the directed Cayley graph (edges $x \mapsto x + Z_i$) and $\mathcal{A} = \Z$ for the undirected Cayley graph (edges $x \mapsto x \pm Z_i$). The metric ball of radius $r \ge 0$ around $0$ is the image $\{Z v : v \in \mathcal{A}^k,\ \|v\|_1 \le r\}$. For $0 < \beta \le 1$, write $D_Z(\beta)$ for the least integer radius $r$ whose ball contains at least $\beta n$ vertices, with $D_Z(\beta) = \infty$ if no such radius exists. By translation invariance, $D_Z(1) = \diam(G_k)$ is the diameter.
+
+Interpreting reduction modulo $0$ as the identity map, define the simultaneous quotient-entropy minimum
+\begin{equation}
+\label{eq:var_a}
+a = a(G, k, \mathcal{A})
+= \inf_{X}\left\{\E|X| : X \in \mathcal{A},\ H(X \bmod q) \ge h_q := \frac{1}{k}\log A_q \ \text{ for all } q = 0, 1, 2, \dots\right\},
+\end{equation}
+where the infimum runs over all single-coordinate probability distributions on $\mathcal{A}$ of finite first moment. Crucially, the \emph{same} distribution $X$ must satisfy every constraint simultaneously.
+
+\begin{remark}[Finite-dimensional attainment]
+\label{rem:attainment}
+Let $E = \exp(G)$ be the exponent of $G$. For any $q \ge 1$, setting $d = \gcd(q, E)$ gives $qG = dG$, hence $A_q = A_d$ and $h_q = h_d$, while $H(X \bmod q) \ge H(X \bmod d)$; thus the constraint for $d$ implies that for $q$. Replacing each $x \in \mathcal{A}$ by a least-cost representative of $x \bmod E$ in $\mathcal{A}$ (in $\{0, \dots, E-1\}$ for $\mathcal{A} = \Z_{\ge 0}$, or $\{-\lfloor(E-1)/2\rfloor, \dots, \lfloor E/2\rfloor\}$ for $\mathcal{A} = \Z$) never increases $\E|X|$, preserves $X \bmod q$ for every $q \mid E$, and satisfies $H(X') = H(X' \bmod E) \ge h_E = \frac{1}{k}\log n = h_0$. Whenever $k \ge d(G)$, the uniform distribution on least-cost residues modulo $E$ is feasible since $A_q \le q^{d(G)} \le q^k$ for all $q \mid E$. Compactness and continuity of entropy on the resulting finite simplex therefore guarantee that the infimum \eqref{eq:var_a} is attained.
+\end{remark}
+
+\begin{theorem}[Typical Distance and Diameter Concentration]
+\label{thm:main}
+Along every sequence of finite abelian groups $G$ of order $n \to \infty$ and generator counts $k$ satisfying
+\begin{equation}
+\label{eq:regime}
+k \to \infty, \qquad k = O(\log n), \qquad s = k - d(G) \to \infty,
+\end{equation}
+for every fixed $0 < \beta \le 1$ and in either the directed ($\mathcal{A} = \Z_{\ge 0}$) or undirected ($\mathcal{A} = \Z$) metric,
+\begin{equation}
+\label{eq:main_conv}
+\frac{D_Z(\beta)}{k a} \longrightarrow 1 \qquad \text{in probability}.
+\end{equation}
+In particular, typical distances and the diameter concentrate jointly at the same deterministic scale $k a$: for every fixed $\xi > 0$, the fraction of vertices in $G$ whose distance from $0$ lies outside $[(1-\xi)ka, (1+\xi)ka]$ tends to $0$ in probability, and a uniform random vertex has distance $(1 + o_{\Prob}(1))ka$ from $0$. Moreover, the lower bound $D_Z(\beta) \ge (1 - o(1))ka$ holds deterministically for every generator tuple $Z \in G^k$.
+\end{theorem}
+
+\begin{theorem}[Group-Independent Sublogarithmic Constants]
+\label{thm:sublog}
+Under \eqref{eq:regime}, if in addition $k = o(\log n)$ and $s = k - d(G) \asymp k$, then
+\begin{equation}
+\label{eq:sublog_const}
+a \sim \frac{B}{e} \quad (\text{directed}), \qquad
+a \sim \frac{B}{2e} \quad (\text{undirected}),
+\end{equation}
+where $B = n^{1/k}$.
+\end{theorem}
+
+Both \eqref{eq:main_conv} and \eqref{eq:sublog_const} immediately transfer to uniform generator samples without replacement (and excluding $0$), because the probability of sampling $0$ or a repeated generator under i.i.d.\ uniform sampling is at most $k/n + \binom{k}{2}/n = O(k^2/n) = o(1)$.
+
+Together, Theorems~\ref{thm:main} and~\ref{thm:sublog} resolve Conjecture~1 (typical distance concentration and universal sublogarithmic scaling) and the accompanying diameter concentration question posed in \S8 of Hermon and Olesker-Taylor~\cite{HOT23} (note that this is the typical-distance/diameter conjecture of~\cite{HOT23}, distinct from random-walk cutoff conjectures).
+
+\subsection{Proof Overview}
+
+Because Shannon entropy is subadditive across coordinates, the deterministic lower bound (Lemma~\ref{lem:converse}) follows from \eqref{eq:var_a} and Lemma~\ref{lem:feasible}. The matching upper bound overcomes two structural obstructions:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item \emph{Nearly saturated arithmetic quotients.} Random generators send distinct coefficient vectors $v, v'$ to the same group element at rates governed by the common divisors of $v - v'$. At a modulus $q$ where $\delta_q = \log q - h_q$ is tiny, even a small marginal bias away from uniformity on $\Z/q\Z$ can prevent an exponential $L^2$ Fourier bound. Section~\ref{sec:uniformization} resolves this via a prime-power divisor-cover lemma (Lemma~\ref{lem:divisor_cover}) and a multi-scale threshold ladder (Lemma~\ref{lem:bounded_gap}), producing a bounded-support distribution $P$ with mean $\le a + \epsilon B$ that is \emph{identically uniform} modulo every critical $q \in \mathcal{Q}(\tau)$ while enjoying a uniform entropy surplus $\gamma_\epsilon > 0$ at every other modulus.
+\item \emph{Amplification without losing generators.} Section~\ref{sec:fourier} splits the finite Fourier expansion by character order, handling noncritical moduli via simultaneous high-probability typicality bounds and critical moduli via quotient chi-square bounds after conditioning, to show that a restricted coefficient ball covers at least $(1 - e^{-c_\epsilon k})n$ vertices with $c_\epsilon > 0$ independent of the fixed reservation parameters $(T, D, \rho)$ (Lemma~\ref{lem:almost_all}). Section~\ref{sec:amplification} cannot simply discard $T$ generators to boost coverage to $100\%$, because $n^{1/(k-T)}/n^{1/k}$ can diverge when $k = o(\log n)$. Instead, Lemma~\ref{lem:amplification} constructs an exact bijection on random $D$-th roots and integer carries that preserves the exact i.i.d.\ uniform law of all $k$ generators while supplying $T$ uniform shifts of the large covered set.
+\end{enumerate}
+Section~\ref{sec:sublog} proves Theorem~\ref{thm:sublog}, Section~\ref{sec:examples} establishes group-dependent separation and proves that simultaneous quotient optimization strictly exceeds separate quotient optimization by a factor in $(1.0876, 1.0878)$, and Section~\ref{sec:scope} discusses scope, prior work, and exact-arithmetic verification.
+
+% ==============================================================================
+\section{Arithmetic of the Quotient Constraints and Deterministic Converse}
+\label{sec:arithmetic}
+% ==============================================================================
+
+By the invariant factor decomposition, padding with trivial cyclic factors gives $G \cong \bigoplus_{i=1}^k \Z/m_i\Z$ for all sufficiently large $k$, with at least $s = k - d(G)$ entries equal to $1$. For $q \ge 1$ define the quotient deficit and excess
+\[
+\delta_q = \log q - h_q, \qquad b_q = \log B - h_q.
+\]
+Directly from the invariant factors (and ordering the two $p$-adic valuations at each prime $p$), we have the standing identities and bounds:
+\begin{equation}
+\label{eq:arith_id}
+A_q = \prod_{i=1}^k \gcd(q, m_i), \qquad
+\delta_q \ge \frac{s}{k}\log q, \qquad
+b_q \ge 0, \qquad
+A_u A_v = A_{\gcd(u,v)} A_{\lcm(u,v)}.
+\end{equation}
+In particular, $\delta_q$ is additive over relatively prime factors, nondecreasing under divisibility ($u \mid v \implies \delta_u \le \delta_v$), and subadditive under least common multiples: $\delta_{\lcm(u,v)} \le \delta_u + \delta_v$. Since $h_q \le \log B$, we also have $q = e^{h_q + \delta_q} \le B e^{\delta_q}$.
+
+\begin{lemma}[Feasible Comparison Law]
+\label{lem:feasible}
+There exist an absolute constant $C > 0$ and a nonnegative integer distribution $U$ with $\E U \le C B$ satisfying all constraints in \eqref{eq:var_a}, with entropy surplus at least $\delta_q/2$ for every $2 \le q \le 2B$, and at least an absolute positive constant ($\log(64/33)$) for every $q > 2B$ and $q = 0$.
+\end{lemma}
+
+\begin{proof}
+Let $L$ be the least common multiple of all integers $2 \le q \le 2B$ satisfying $\delta_q < q/(16 B)$, taking $L = 1$ if no such $q$ exists. Construct a greedy sublist by selecting the largest such integer $q_1$, and successively selecting the largest remaining such integer not dividing the running least common multiple. If $r \ge 1$ integers $q_1 > \dots > q_r$ are selected and $u = q_1/B \le 2$, each step increases the running $\lcm$ by at least a factor of $2$, while \eqref{eq:arith_id} gives $\delta_L \le \sum_{j=1}^r \delta_{q_j} < r q_1/(16B) = r u / 16$. Hence
+\[
+q_1 2^{r-1} \le L \le B e^{\delta_L} \le B \exp\!\left(\frac{r u}{16}\right).
+\]
+Dividing by $B$ and taking logarithms gives $r(\log 2 - u/16) \le \log(2/u)$. Since $u \le 2$, $\log 2 - u/16 \ge \log 2 - 1/8 > 1/2$, so $r u \le 2 u \log(2/u) \le 4/e$ is absolutely bounded, and therefore $L = O(B)$ (in fact $L < 1.2 B$).
+
+Let $N$ be the smallest multiple of $L$ with $N \ge 64 B$ (so $N \le 66 B$), and take $U \sim \Unif\{0, 1, \dots, N-1\}$. Then $\E U \le 33 B$. For every $2 \le q \le 2B$ with $\delta_q < q/(16 B)$, $q \mid L \mid N$, so $U \bmod q$ is exactly uniform and has surplus $\delta_q \ge \delta_q/2$. For every other $2 \le q \le 2B$, each residue occurs at most $\lceil N/q \rceil$ times, so the maximum residue probability is at most $1/q + 1/N \le 1/q + 1/(64 B)$, yielding entropy deficit from $\log q$ at most $\log(1 + q/(64 B)) \le q/(64 B) \le \delta_q/4$, hence surplus at least $\frac{3}{4}\delta_q \ge \delta_q/2$. For $q > 2B$, the maximum residue probability is at most $1/(2B) + 1/(64 B) = 33/(64 B)$, giving $H(U \bmod q) \ge \log B + \log(64/33) \ge h_q + \log(64/33)$. For $q = 0$, $H(U) = \log N \ge \log B + \log 64$.
+\end{proof}
+
+Lemma~\ref{lem:feasible} gives $a \le C B$. We also have $a \ge c B$ for a constant $c > 0$ depending only on the implicit constant in $k = O(\log n)$. Indeed, $k = O(\log n)$ bounds $B = n^{1/k}$ away from $1$, and any feasible $X$ satisfies $H(X) \ge \log B$. For $v = \E|X|$, the Gibbs inequality yields, for every $t > 0$,
+\begin{equation}
+\label{eq:gibbs}
+H(X) \le t v + \log \sum_{j \in \mathcal{A}} e^{-t|j|}.
+\end{equation}
+Taking $t = 1/\sqrt{v}$ shows the right side tends to $0$ as $v \downarrow 0$, bounding $v$ away from $0$; for $v \ge 1$, taking $t = 1/v$ gives $\log B \le H(X) \le \log v + O(1)$, whence $v \ge c' B$. Combining the two ranges yields $a \ge c B$.
+
+\begin{lemma}[Deterministic Converse]
+\label{lem:converse}
+For any fixed $0 < \beta \le 1$ and every generator tuple $Z \in G^k$, any metric ball in $G_k$ containing at least $\beta n$ vertices has radius at least $k a - O_\beta(k B / s) = k a - o(k B)$.
+\end{lemma}
+
+\begin{proof}
+For each vertex in a ball of radius $r$ of size $\ge \beta n$, pick one coefficient vector in $\mathcal{A}^k$ of $\ell^1$ norm $\le r$ representing it, and let $V \in \mathcal{A}^k$ be drawn uniformly from these representatives. Put $X = V_I$ for an independent uniform index $I \in \{1, \dots, k\}$. Then $\E|X| \le r/k$. For every $q \ge 0$, each coset of $qG$ has $n/A_q$ elements, so the projection of $Z V$ to $G/qG$ puts probability at most $1/(\beta A_q)$ on every point. Because $Z V \bmod qG$ is a deterministic function of $V \bmod q$, concavity and subadditivity of entropy yield
+\[
+k H(X \bmod q) \ge H(V \bmod q) \ge \log A_q + \log \beta \implies H(X \bmod q) \ge h_q - \frac{|\log \beta|}{k}.
+\]
+For $q = 1$ the constraint is vacuous. For all other $q$, Lemma~\ref{lem:feasible} and \eqref{eq:arith_id} provide a comparison law $U$ of mean $\le C B$ whose entropy surplus is at least $c_1 s / k$ (taking $c_1 = \min(\frac{1}{2}\log 2, \log(64/33)) = \frac{1}{2}\log 2$). Mixing $X$ with $U$ using weight $\lambda = |\log\beta|/(c_1 s + |\log\beta|)$ yields by concavity a feasible distribution for \eqref{eq:var_a} of mean at most $(1-\lambda)(r/k) + \lambda C B \le r/k + O_\beta(B/s)$. Thus $a \le r/k + O_\beta(B/s)$, proving the lemma.
+\end{proof}
+
+% ==============================================================================
+\section{Exact Uniformization of Nearly Saturated Quotients}
+\label{sec:uniformization}
+% ==============================================================================
+
+For $0 < \tau < 1/4$, define the set of critical moduli, their least common multiple, and its deficit:
+\[
+\mathcal{Q}(\tau) = \{q \ge 2 : \delta_q \le \tau\}, \qquad
+Q(\tau) = \lcm \mathcal{Q}(\tau), \qquad
+W(\tau) = \delta_{Q(\tau)},
+\]
+with $Q(\tau) = 1$ if $\mathcal{Q}(\tau)$ is empty. Every $q \in \mathcal{Q}(\tau)$ satisfies $q \le B e^\tau < 2 B$. We need exact uniformity modulo every $q \in \mathcal{Q}(\tau)$ separately, without necessarily paying the cost of uniformity modulo $Q(\tau)$.
+
+\begin{lemma}[Prime-Power Divisor Cover]
+\label{lem:divisor_cover}
+For every $0 < \eta < 1/4$, there exists $M = M(\eta) \ge 16$ such that whenever $W(\tau) \ge M \tau$, there is a finite family of positive integers $d_1, \dots, d_r$ with $\sum_{j=1}^r d_j \le \eta B$ such that every $q \in \mathcal{Q}(\tau)$ divides at least one $d_j$.
+\end{lemma}
+
+\begin{proof}
+Factor $Q = Q(\tau) = \prod_{i=1}^v p_i^{e_i}$ into distinct prime powers ordered so that $w_i = \delta_{p_i^{e_i}}$ is nonincreasing. By additivity of $\delta$ on coprime factors, $\sum_{i=1}^v w_i = W = W(\tau)$. Because each top prime power $p_i^{e_i}$ divides some $q \in \mathcal{Q}(\tau)$, monotonicity gives $0 \le w_i \le \tau$ for all $i$.
+
+Fix $q \in \mathcal{Q}(\tau)$ and call index $i \in \{1, \dots, v\}$ \emph{omitted} if $p_i^{e_i} \nmid q$. The product of nonomitted $p_i^{e_i}$ divides $q$, so their weights sum to at most $\delta_q \le \tau$; hence the omitted indices have total weight at least $W - \tau$. Set $m_0 = \lfloor W/(4\tau) \rfloor \ge 4$ (taking $M \ge 16$; note $v \ge W/\tau \ge 4 m_0 > m_0$), and let $O_m$ count omitted indices in $\{1, \dots, m\}$ ($O_0 = 0$, $w_{v+1} = 0$). We claim that $O_m \ge m/2$ for some $m \in \{m_0, \dots, v\}$. Otherwise, summation by parts with $w_m - w_{m+1} \ge 0$, $O_m \le m_0$ for $m < m_0$, and $m_0 w_{m_0} \le \sum_{i=1}^{m_0} w_i$ yields
+\begin{align*}
+\sum_{i\text{ omitted}} w_i
+&= \sum_{m=1}^v (w_m - w_{m+1}) O_m \\
+&\le m_0 (w_1 - w_{m_0}) + \frac{1}{2}\sum_{m=m_0}^v (w_m - w_{m+1}) m
+\le m_0 \tau + \frac{W}{2} \le \frac{3W}{4} < W - \tau,
+\end{align*}
+a contradiction since $W \ge 16\tau$.
+
+Form the collection of divisors $Q / \prod_{i \in J} p_i$ over all $m \ge m_0$ and all subsets $J \subseteq \{1, \dots, m\}$ of size $\lceil m/2 \rceil$. If $q \in \mathcal{Q}(\tau)$ omits at least $m/2$ indices in $\{1, \dots, m\}$, picking any $\lceil m/2 \rceil$ omitted indices $J$ gives $\nu_{p_i}(q) \le e_i - 1$ for every $i \in J$, so $q \mid Q / \prod_{i \in J} p_i$. Since the product of $\lceil m/2 \rceil$ distinct primes is at least $\lceil m/2 \rceil!$ and $4\tau < 1 \implies W < 4\tau(m_0 + 1) < m_0 + 1 \le m + 1$, the sum of all divisors in the collection is at most
+\begin{equation}
+\label{eq:divisor_sum}
+Q \sum_{m \ge m_0} \frac{2^m}{\lceil m/2 \rceil!}
+\le B e^W \sum_{m \ge m_0} \frac{2^m}{\lceil m/2 \rceil!}
+\le B \sum_{m \ge m_0} \frac{e^{m+1} 2^m}{\lceil m/2 \rceil!}.
+\end{equation}
+Because this tail tends to $0$ as $m_0 \to \infty$, choosing $M(\eta)$ sufficiently large makes the sum at most $\eta B$.
+\end{proof}
+
+Whenever Lemma~\ref{lem:divisor_cover} applies, adding independent uniform variables on $\{0, \dots, d_j - 1\}$ enforces exact uniformity modulo every $q \in \mathcal{Q}(\tau)$ at pointwise cost at most $\sum d_j \le \eta B$. The same holds trivially when $Q(\tau) \le \eta B$ using the single uniform on $\{0, \dots, Q(\tau)-1\}$.
+
+\begin{lemma}[Bounded Law with Exact Critical Uniformity and Noncritical Surplus]
+\label{lem:bounded_gap}
+Fix $\epsilon > 0$. There exist constants $C_\epsilon, \gamma_\epsilon > 0$ (independent of $G, k$) and a threshold $\tau \in (0, 1/4)$ bounded below by a positive constant depending only on $\epsilon$, together with a probability distribution $P$ on $\mathcal{A}$, such that
+\begin{equation}
+\label{eq:P_props}
+\begin{aligned}
+\supp P &\subseteq [-C_\epsilon B, C_\epsilon B], \qquad
+\E_P |X| \le a + \epsilon B, \qquad
+\max_x P(x) \le \frac{C_\epsilon}{B}, \\
+P \bmod q &= \Unif(\Z/q\Z) \qquad \big(q \in \mathcal{Q}(\tau)\big), \\
+H(P \bmod q) &\ge h_q + \gamma_\epsilon \qquad \big(q \ge 2,\ q \notin \mathcal{Q}(\tau),\ \text{or } q = 0\big).
+\end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix $0 < \eta < \min(1/8, \epsilon/30)$, and let $X$ be a feasible distribution for \eqref{eq:var_a} with $\E|X| \le a + \eta B$. Let $V$ be an independent smoothing variable taking $\Unif\{0, \dots, \lceil \eta B \rceil - 1\}$ with probability $1 - \eta$ and $\Unif\{0, \dots, \lceil 8 B \rceil - 1\}$ with probability $\eta$. Then $0 \le V \le 8 B$ and $\E V \le 9\eta B$.
+
+\emph{Smoothing surplus.} For $2 \le q \le 2B$, the long interval has length $L_2 = \lceil 8B \rceil \ge 4q$, so every residue mod $q$ receives probability at least $\lfloor L_2/q \rfloor / L_2 \ge 1/q - 1/(4q) > 1/(2q)$ under the long interval. Thus $V \bmod q$ contains $\Unif(\Z/q\Z)$ with mixture weight $\eta/2$. Because convolution with independent noise cannot decrease entropy, concavity gives
+\begin{equation}
+\label{eq:smooth_surplus}
+H((X + V) \bmod q) \ge h_q + \frac{\eta}{2}\delta_q \qquad (2 \le q \le 2B).
+\end{equation}
+For $q > 2B$ or $q = 0$, $L_2 / q < (8B + 1)/(2B) < 4.5$ (as $B > 1$), so $\lceil L_2/q \rceil \le 5$ and the long interval puts mass at most $5/L_2 \le 5/(8B)$ on every residue. Conditioning on whether the long interval is chosen yields $H((X + V) \bmod q) \ge h_q + \eta \log(8/5)$.
+
+\emph{Uniform continuity under smoothing.} Consider any two input laws on $\mathcal{A}$ at total variation distance $u$, convolved with $V$:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item For $2 \le q \le 2B$, every smoothed residue probability $p(r)$ satisfies $q p(r) \ge \eta/2$ (from the long interval) and $q p(r) \le q(1/q + 1/\lceil\eta B\rceil) \le 1 + 2/\eta$ (even if $\eta B < 1$). Since $x \mapsto x\log x$ has bounded derivative on $[\eta/2, 1 + 2/\eta]$, the two smoothed entropies differ by at most $C_\eta u$.
+\item For $q > 2B$ or $q = 0$, assume both input laws have mean absolute value at most $(C + 3)B$ (with $C$ from Lemma~\ref{lem:feasible}). The short interval has length $L_1 = \lceil \eta B \rceil \le \eta B + 1 < 2B < q$, so it is injective mod $q$ with atom bound $1/(\eta B)$, giving $B p(y) \le 1 + 1/\eta$ for the reduced law $p$ of $Y = X_{\mathrm{in}} + V$. For every $t \ge 0$, $\{|Y| \le B e^{t/2}\}$ contains at most $2B e^{t/2} + 1$ residues, so Markov's inequality gives
+\[
+\Prob\{-\log(B p(Y \bmod q)) > t\} \le \Prob(|Y| > B e^{t/2}) + (2B e^{t/2} + 1)\frac{e^{-t}}{B} \le C'_\eta e^{-t/2}.
+\]
+Clipping $-\log(B p)$ above at $T > 0$ incurs tail error at most $\int_T^\infty C'_\eta e^{-t/2}\,dt = 2C'_\eta e^{-T/2}$ in $H(Y \bmod q) - \log B$, while $x \mapsto x \min(T, -\log(B x))$ has Lipschitz constant at most $T + 2 + |\log(1 + 1/\eta)|$, changing the clipped sum by at most $2(T + 2 + |\log(1 + 1/\eta)|)u$. Choosing $T$ large makes the difference tend to $0$ uniformly as $u \to 0$.
+\end{itemize}
+
+\emph{Threshold ladder.} Let $M = M(\eta)$ be from Lemma~\ref{lem:divisor_cover}. Choose a deterministic decreasing sequence $\tau_0 > \tau_1 > \dots > \tau_J > 0$ (depending only on $\epsilon$, independent of $G, k$) with $\tau_0 < \min(1/4, (\log 2)/M)$ and $2^J > 2/\eta$, such that for each $0 \le j < J$, $u_j = \sqrt{M\tau_{j+1}/2}$ satisfies $4 u_j \le \eta$, $2 C_\eta u_j \le \eta\tau_j/4$, and the large-modulus continuity loss at TV distance $2 u_j$ is at most $\eta\log(8/5)/2$.
+
+If any $\tau_j$ satisfies $W(\tau_j) \ge M \tau_j$ or $Q(\tau_j) \le \eta B$, select $\tau = \tau_j$ (Case~1). Otherwise, every $Q_j = Q(\tau_j)$ obeys $W(\tau_j) < M \tau_j < \log 2$, so $\eta B < Q_j \le B e^{W(\tau_j)} < 2B$. Since $Q_{j+1} \mid Q_j$ and $Q_0 / Q_J < 2/\eta < 2^J$, by pigeonhole some adjacent pair coincides: $Q_j = Q_{j+1} =: Q$. Select $\tau = \tau_j$ (Case~2), noting $W(\tau_j) = W(\tau_{j+1}) < M\tau_{j+1}$.
+
+In both cases, truncate $X$ to $X_0 = X \1_{\{|X| \le K B\}}$ for a large fixed $K = K(\epsilon)$, costing $\TV(X_0, X) \le v := (C + 1)/K$ by Markov. Choose $K$ large enough that $2v \le \min_{j < J} u_j$ and the smoothing continuity losses at distance $v$ are at most $\eta\tau_J/4$ ($2 \le q \le 2B$) and $\eta\log(8/5)/2$ ($q > 2B$ or $q = 0$):
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item \emph{Case 1:} Add to $X_0 + V$ the independent uniforms from Lemma~\ref{lem:divisor_cover} (or $\Unif\{0, \dots, Q(\tau)-1\}$). This enforces exact uniformity modulo every $q \in \mathcal{Q}(\tau)$ without decreasing any entropy, and adds at most $\eta B$ to the mean.
+\item \emph{Case 2:} By feasibility of $X$, $\DKL(X \bmod Q \Vert \Unif(\Z/Q\Z)) = \log Q - H(X \bmod Q) \le \delta_Q = W(\tau_j) < M\tau_{j+1}$, so Pinsker gives $\TV(X \bmod Q, \Unif) \le u_j$ and $\TV(X_0 \bmod Q, \Unif) \le u_j + v$. Maximally couple $X_0 \bmod Q$ to $R \sim \Unif(\Z/Q\Z)$ and add the least nonnegative integer $c \in \{0, \dots, Q-1\}$ satisfying $X_0 + c \equiv R \pmod Q$. Then $X_0 + c \in \mathcal{A}$ is uniform modulo every $q \mid Q$ (hence every $q \in \mathcal{Q}(\tau)$), satisfies $\TV(X_0 + c, X) \le u_j + 2v \le 2 u_j$, and increases $\E|X|$ by at most $Q(u_j + v) \le 2B(3u_j/2) \le \frac{3}{4}\eta B$. Finally add independent $V$.
+\end{itemize}
+In either case, the input to smoothing has mean at most $(C + 3)B$, the final distribution $P$ has mean at most $a + 12\eta B \le a + \epsilon B$, support in $[-C_\epsilon B, C_\epsilon B]$, point-mass bound $\max_x P(x) \le 1/\lceil\eta B\rceil \le 1/(\eta B)$ (still valid if $\eta B < 1$ since then $1 < 1/(\eta B)$), exact uniformity on $\mathcal{Q}(\tau)$, and noncritical entropy surplus at least $\gamma_\epsilon := \min(\eta\tau_J/4, \frac{\eta}{2}\log(8/5)) > 0$.
+\end{proof}
+
+% ==============================================================================
+\section{Fourier \texorpdfstring{$L^2$}{L2} Estimate and Exponentially Small Uncovered Fraction}
+\label{sec:fourier}
+% ==============================================================================
+
+To feed into the amplification step of Section~\ref{sec:amplification}, we reserve the first $T$ coordinates to lie in $D^2\Z \cap [0, \rho B]$, while ensuring that the exponential decay rate $c_\epsilon$ of the uncovered fraction is strictly independent of $(T, D, \rho)$.
+
+\begin{lemma}[Almost-Complete Coverage with Reserved Coordinates]
+\label{lem:almost_all}
+Fix $\epsilon > 0$. There exists $c_\epsilon > 0$ (depending only on $\epsilon$ and the implicit constant in \eqref{eq:regime}) such that for any fixed positive integers $T, D$ and any fixed $0 < \rho \le 1$, the restricted coefficient ball
+\begin{equation}
+\label{eq:ball_B}
+\mathcal{B} = \big\{v \in \mathcal{A}^k : \|v\|_1 \le k(a + 2\epsilon B),\ v_i \in D^2\Z \cap [0, \rho B] \ \ (1 \le i \le T)\big\}
+\end{equation}
+satisfies
+\begin{equation}
+\label{eq:almost_all}
+\Prob_Z\!\big(|Z\mathcal{B}| \ge (1 - e^{-c_\epsilon k}) n\big) \longrightarrow 1.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $P$ be the law from Lemma~\ref{lem:bounded_gap} with parameter $\epsilon$ and critical threshold $\tau$. Form the product law $\pi$ on $\mathcal{A}^k$ by drawing $(X_1, \dots, X_T)$ i.i.d.\ uniformly from $D^2\Z \cap [0, \rho B]$ and $(X_{T+1}, \dots, X_k)$ i.i.d.\ from $P$. Enlarging constants from Lemma~\ref{lem:bounded_gap}, all coordinates lie in $[-C B, C B]$ with $C \ge 2$ depending only on $\epsilon$. The mean $\ell^1$ norm under $\pi$ is at most $k(a + \epsilon B) + T B$, so Hoeffding's inequality bounds $\pi(\|X\|_1 > k(a + 2\epsilon B)) \le \exp(-\Omega_\epsilon(k))$ for large $k$ (depending on $T$).
+
+\subsection*{Step 1: Counting relevant moduli}
+Consider moduli $2 \le q \le 2 C B$ together with $q = 0$. Define $m_q = \min(q, B)$ for $q \ge 2$ and $m_0 = B$, and set $u_q = \log m_q - h_q \ge 0$. We claim that for every fixed $c > 0$,
+\begin{equation}
+\label{eq:mod_sum}
+\sum_{q \in \{0\} \cup [2, 2CB]} e^{-c k u_q} = O_{C, c}(1)
+\end{equation}
+for all sufficiently large $k, s$. Indeed, for $2 \le q \le B$, $u_q = \delta_q \ge (s/k)\log q$, so $\sum_{2 \le q \le B} e^{-c k u_q} \le \sum_{q \ge 2} q^{-c s} = o(1)$. For $B < q \le 2CB$, $u_q = b_q$; among all $q \in (B, 2CB]$ with $u_q \le l$, any pair $q, q'$ satisfies by \eqref{eq:arith_id}
+\[
+\gcd(q, q')^k \ge A_{\gcd(q, q')} \ge \frac{A_q A_{q'}}{n} \ge n e^{-2 k l} = B^k e^{-2 k l},
+\]
+whence $\gcd(q, q') \ge B e^{-2l}$. Fixing one such $q'$ (if any exists), writing $q/q' = a'/b'$ in lowest terms gives $a', b' \le 2C B / (B e^{-2l}) = 2C e^{2l}$, leaving at most $(2C e^{2l})^2$ moduli with $u_q \le l$. Grouping into shells $j \le u_q < j + 1$ ($j \ge 0$) bounds the sum by $4 C^2 e^4 \sum_{j \ge 0} e^{(4 - c k)j} = O_{C, c}(1)$ once $c k \ge 5$, with one extra term for $q = 0$.
+
+\subsection*{Step 2: Simultaneous typicality restriction}
+For $X \sim P$, let $P_q$ be the law of $X \bmod q$. Because $\supp P \subseteq [-CB, CB]$ and $\max_x P(x) \le C_\epsilon/B$, $P_q$ is supported on at most $C_1 m_q$ atoms, each of mass at most $C_1/m_q$ (for $C_1$ depending only on $\epsilon$). Thus $I_q(X) = -\log P_q(X \bmod q)$ satisfies $I_q - \log m_q \ge -\log C_1$ and $\Prob(I_q - \log m_q > v) \le C_1 e^{-v}$ for all $v \ge 0$, with mean $\E I_q \ge h_q + \gamma_\epsilon$ at every noncritical modulus (including $q = 0$).
+
+We claim there exists $c_2 > 0$ depending only on $\epsilon$ such that, except on probability $\exp(-\Omega_\epsilon(k))$, simultaneously for all noncritical $q \in \{0\} \cup [2, 2CB]$,
+\begin{equation}
+\label{eq:typicality}
+\sum_{i = T+1}^k I_q(X_i) \ge (k - T)\big(h_q + c_2(1 + u_q)\big).
+\end{equation}
+Pick a fixed $U$ so large that $u - \log C_1 \ge (1 + u)/2$ for all $u \ge U$; for $u_q \ge U$, $I_q \ge \log m_q - \log C_1 = h_q + u_q - \log C_1 \ge h_q + \frac{1}{2}(1 + u_q)$ holds deterministically. For $u_q < U$, take $c_2 \le \min(1/2, \gamma_\epsilon/(2(1+U)))$. Clipping $I_q - \log m_q$ above at a fixed constant (losing at most $\gamma_\epsilon/4$ in expectation by the exponential tail) and applying Hoeffding's inequality gives lower-deviation probability $\exp(-\Omega_\epsilon(k))$ uniformly per modulus. By \eqref{eq:arith_id}, at most $\exp(k U / s) = e^{o(k)}$ moduli in $[2, B]$ have $u_q < U$, and Step~1 gives at most $(2C e^{2U})^2 = O_\epsilon(1)$ moduli in $(B, 2CB]$ with $u_q < U$. A union bound proves \eqref{eq:typicality}.
+
+Let $\nu$ be the law $\pi$ conditioned on the intersection of \eqref{eq:typicality} and $\{\|X\|_1 \le k(a + 2\epsilon B)\}$, an event of probability $1 - \alpha$ with $\alpha \le e^{-c_3 k}$ ($c_3 > 0$ depending only on $\epsilon$). For each reserved coordinate $X_i$ ($i \le T$), the reserved set $D^2\Z \cap [0, \rho B]$ has cardinality $\lfloor \rho B/D^2 \rfloor + 1 \ge \max(1, \rho B/D^2)$. Because $D^2\Z \cap [0, \rho B] \subseteq \Z \cap [0, \rho B]$, at most $1 + \rho B/q$ reserved values map to any fixed residue modulo $q \ge 2$ (and at most $1$ at $q = 0$), regardless of $\gcd(D^2, q)$. Consequently, the maximum residue probability of a reserved coordinate is at most
+\[
+\frac{1 + \rho B / q}{\max(1, \rho B / D^2)} \le \frac{C_{D,\rho}}{m_q},
+\qquad C_{D,\rho} := \frac{D^2}{\rho} + D^2
+\]
+(both when $\rho B \ge D^2$ and when $\rho B < D^2$, since in the latter case $1 \le B/m_q < (D^2/\rho)/m_q$). Applying \eqref{eq:typicality} to any residue vector modulo $q$ having a preimage in the conditioning event yields, for every noncritical $q \in \{0\} \cup [2, 2CB]$,
+\begin{equation}
+\label{eq:nu_inf}
+\nu_q(\text{vector}) \le \frac{(C_{D,\rho}/m_q)^T}{1 - \alpha}\exp\!\Big(-(k-T)\big(h_q + c_2(1+u_q)\big)\Big)
+\implies A_q \|\nu_q\|_\infty \le e^{-c_4 k(1 + u_q)}
+\end{equation}
+for all sufficiently large $k$, with $c_4 > 0$ depending only on $\epsilon$: multiplying by $A_q = e^{k h_q}$ converts $m_q^{-T} e^{T h_q}$ into $e^{-T u_q} \le 1$, eliminating any $B^T$ factor.
+
+\subsection*{Step 3: Fourier splitting by character order}
+For fixed $Z \in G^k$, let $\omega_Z$ be the distribution of $Z v$ for $v \sim \nu$ (supported on $Z\mathcal{B}$). By finite Fourier orthogonality over the dual group $\widehat{G}$,
+\begin{equation}
+\label{eq:fourier_l2}
+n \sum_{y \in G}\left(\omega_Z(y) - \frac{1}{n}\right)^2
+= \sum_{\chi \in \widehat{G} \setminus \{1\}} \big|\E_\nu \chi(Z v)\big|^2.
+\end{equation}
+For any character $\chi$ of exact order $q \ge 2$, averaging over $Z$ yields
+\[
+\E_Z\big|\E_\nu \chi(Z v)\big|^2 = \Prob_{v, v' \sim \nu}(v \equiv v' \bmod q) \le \|\nu_q\|_\infty,
+\]
+since $\chi(Z_1), \dots, \chi(Z_k)$ are independent uniform $q$-th roots of unity. By duality of $G/qG$, exactly $A_q$ characters have order dividing $q$ (hence at most $A_q$ have exact order $q$). For all orders $q > 2CB$, every difference $v_i - v'_i$ lies in $[-2CB, 2CB]$, so $v \equiv v' \pmod q \iff v = v'$; their combined expected contribution to \eqref{eq:fourier_l2} is therefore at most $n \|\nu_0\|_\infty = A_0 \|\nu_0\|_\infty$. By \eqref{eq:mod_sum} and \eqref{eq:nu_inf}, the expected total contribution of all noncritical character orders is $O_\epsilon(e^{-c_4 k})$.
+
+For critical orders $q \in \mathcal{Q}(\tau)$, we condition on the event $\mathcal{G}$ that $(Z_{T+1}, \dots, Z_k)$ generates $G$. Any proper subgroup is annihilated by a prime-order character $\chi$ ($\ord(\chi) = p$ prime), and $A_p \le p^{d(G)}$, so
+\[
+\Prob(\mathcal{G}^c) \le \sum_{p\text{ prime}} A_p p^{-(k-T)} \le \sum_{m \ge 2} m^{T - s} = O(2^{T - s}) = o(1).
+\]
+On $\mathcal{G}$, because $P \bmod q = \Unif(\Z/q\Z)$ for every $q \in \mathcal{Q}(\tau)$ and the map $(\Z/q\Z)^{k-T} \to G/qG$ induced by $(Z_{T+1}, \dots, Z_k)$ is surjective, the unconditioned image $Z X \bmod qG$ under $\pi$ is \emph{identically uniform} on $G/qG$. Conditioning on an event of probability $1 - \alpha$ keeps every atom of $\omega_Z \bmod qG$ at most $1/((1-\alpha)A_q)$, so Parseval on $G/qG$ bounds
+\[
+\sum_{\substack{\chi \neq 1 \\ \ord(\chi) \mid q}} \big|\E_\nu \chi(Z v)\big|^2
+= A_q \sum_{y \in G/qG} \left(\omega_Z(y + qG) - \frac{1}{A_q}\right)^2
+\le \frac{\alpha}{1 - \alpha} \le 2 e^{-c_3 k}.
+\]
+Because $|\mathcal{Q}(\tau)| \le \exp(\tau k / s) = e^{o(k)}$, the total contribution of all critical orders on $\mathcal{G}$ is at most $2 e^{o(k) - c_3 k}$.
+
+Set $c_\epsilon = \min(c_3, c_4)/4 > 0$ (independent of $T, D, \rho$). For large $k$, on $\mathcal{G}$ the critical contribution is at most $e^{-2 c_\epsilon k}$, and by Markov's inequality the noncritical contribution exceeds $\frac{1}{2}e^{-c_\epsilon k}$ with probability $O_\epsilon(e^{-(c_4 - c_\epsilon)k})$. Thus the left side of \eqref{eq:fourier_l2} is at most $e^{-c_\epsilon k}$ with probability $1 - O_\epsilon(e^{-(c_4 - c_\epsilon)k}) - O(2^{T-s}) \to 1$. Each uncovered element $y \notin Z\mathcal{B}$ contributes $n(0 - 1/n)^2 = 1/n$ to \eqref{eq:fourier_l2}, proving \eqref{eq:almost_all}.
+\end{proof}
+
+% ==============================================================================
+\section{Random-Root Carry Amplification and Proof of \texorpdfstring{Theorem~\ref{thm:main}}{Theorem 1.2}}
+\label{sec:amplification}
+% ==============================================================================
+
+\begin{lemma}[Coverage Amplification Preserving the Generator Law]
+\label{lem:amplification}
+Suppose $C = C(G, k) \le C_*$, $B = n^{1/k}$, and $k \to \infty$. Assume that \eqref{eq:almost_all} holds with radius $C k B$ in \eqref{eq:ball_B} at an exponential rate $c > 0$ independent of the fixed parameters $(T, D, \rho)$. Then for every fixed $\epsilon > 0$, $\Prob(\diam(G_k) \le (C + \epsilon) k B) \to 1$ in the chosen metric.
+\end{lemma}
+
+\begin{proof}
+Write $A = \mathcal{B}$ for the restricted ball of radius $C k B$ in \eqref{eq:ball_B}, put $S = Z A$, and call $Z \in G^k$ \emph{good} when $|S| \ge (1 - e^{-c k})n$. Fix a small $\eta > 0$ and define the correction set
+\[
+F = \big\{u \in \mathcal{A}^k : u_i \in D^2\Z \cap [0, \rho B]\ (1 \le i \le T),\ u_i \in \Z \cap [0, \eta B]\ (i > T)\big\}.
+\]
+We claim that for every good $Z$ and sufficiently large $k$,
+\begin{equation}
+\label{eq:ZF_size}
+|Z F| \ge n e^{-C_\eta k}
+\end{equation}
+for a constant $C_\eta > 0$ depending only on $\eta$ and $C_*$. Indeed, for each $v \in A$ and $i > T$, divide $v_i$ by the integer $l = \lfloor \eta B \rfloor + 1$ as $v_i = q_i l + r_i$ with $q_i = \lfloor v_i/l \rfloor \in \Z$ and $r_i \in \{0, \dots, l-1\} = \Z \cap [0, \eta B]$ (this holds for negative $v_i$ as well). Then $|q_i| \le |v_i|/(\eta B) + 1$, so $\sum_{i > T} |q_i| \le (C_*/\eta + 1)k$. Choosing signs and nonnegative parts shows $A$ is covered by at most $2^k \binom{k + \lfloor (C_*/\eta + 1)k \rfloor}{k}$ translates of $F$. Since $|S| > n/2$ on good $Z$, \eqref{eq:ZF_size} follows.
+
+Choose a fixed integer $T \ge 1$ such that $c T > C_\eta + 1$. We now construct a coupled tuple $Z' \in G^k$ having the exact i.i.d.\ uniform law on $G^k$, together with $T$ shifts $V_1, \dots, V_T$.
+
+\subsection*{Case 1: Large $B$ ($B \ge 1/\rho$)}
+For any $Z \in G^k$, define the root-coefficient set
+\[
+\mathcal{R}_Z = \big\{b \in \{0, \dots, D-1\}^k : b_1 = \dots = b_T = 0,\ Z b \in D G\big\}.
+\]
+Note $0 \in \mathcal{R}_Z$, and $\mathcal{R}_Z$ depends only on the nonreserved columns $Z_{>T} = (Z_{T+1}, \dots, Z_k)$. Define the conditional \emph{root law} $\mathcal{L}_{\mathrm{root}}(Z_{>T})$ by drawing $b \sim \Unif(\mathcal{R}_Z)$ and, given $b$, drawing $Y$ uniformly from the solution fiber $\{y \in G : D y = Z b\}$ (no invertibility of $D$ in $G$ is required; every fiber has the same cardinality $|\ker(g \mapsto Dg)|$).
+
+On good $Z$, $|S| > n/2$ implies $S + S = G$ (for any $g \in G$, $|S| + |g - S| > n$ forces $S \cap (g - S) \neq \emptyset$). Pick deterministically for each $x \in G$ a vector $h(x) \in A + A$ with $Z h(x) = D x$. Draw $X \sim \Unif(G)$ independently of $(b, Y) \sim \mathcal{L}_{\mathrm{root}}(Z_{>T})$, and perform coordinatewise integer division:
+\begin{equation}
+\label{eq:root_div}
+h(X) + b = D w + b', \qquad 0 \le b'_j < D, \qquad Y' = X + Y - Z w.
+\end{equation}
+Fix good $Z$ and $X \in G$. Because $h_j(X) \in D^2\Z$ for $j \le T$, we have $b'_j = 0$ for $j \le T$; moreover,
+\[
+D Y' = D X + D Y - D Z w = Z h(X) + Z b - Z(h(X) + b - b') = Z b',
+\]
+so $b' \in \mathcal{R}_Z$ and $Y'$ lies in the root fiber over $Z b'$. Conversely, $b \equiv b' - h(X) \pmod D$ uniquely recovers $b$ (hence $w$) from $b'$, and $Y = Y' - X + Z w$ uniquely recovers $Y$. Thus $(b, Y) \mapsto (b', Y')$ is a bijection on the support of $\mathcal{L}_{\mathrm{root}}(Z_{>T})$, so conditional on $(Z, X)$ the pair $(b', Y')$ has the exact law $\mathcal{L}_{\mathrm{root}}(Z_{>T})$.
+
+Conditional on good $Z$, draw $T$ independent copies $(X_i, b_i, Y_i, w_i, b'_i, Y'_i)$ ($1 \le i \le T$) as above (subscripts $i$ on $b'_i, w_i$ index entire vectors in $\Z^k$) and define
+\begin{equation}
+\label{eq:Zprime}
+Z'_i = Z_i + Y'_i, \qquad V_i = Z_i + X_i + Y_i = Z'_i + Z w_i \ \ (1 \le i \le T), \qquad
+Z'_j = Z_j \ \ (j > T).
+\end{equation}
+On bad $Z$, instead draw $T$ independent copies $(b'_i, Y'_i) \sim \mathcal{L}_{\mathrm{root}}(Z_{>T})$ and set $Z'_i = Z_i + Y'_i$ ($i \le T$), $Z'_j = Z_j$ ($j > T$). In \emph{both} cases, conditional on $Z$, the shift $(Y'_1, \dots, Y'_T)$ has the exact law depending only on $Z_{>T}$. Averaging over the independent uniform reserved columns $(Z_1, \dots, Z_T)$ shows that $Z'$ has the exact i.i.d.\ uniform law on $G^k$. Simultaneously, conditional on good $Z$, the shifts $V_1, \dots, V_T$ are i.i.d.\ uniform on $G$.
+
+\subsection*{Case 2: Small $B$ ($B < 1/\rho$)}
+Taking $D \ge 2$, we have $\rho B < 1 < D^2$, so $D^2\Z \cap [0, \rho B] = \{0\}$; every reserved coordinate of $A$ and $F$ vanishes identically. Consequently $S$, $ZF$, and the goodness of $Z$ depend solely on $Z_{>T}$. Set $Z' = Z$, $w_i = b'_i = 0$, and $V_i = Z_i$ ($i \le T$). Conditional on good $Z_{>T}$, $(V_1, \dots, V_T)$ are again i.i.d.\ uniform on $G$.
+
+\subsection*{Amplification and carry repair}
+Conditional on good data ($Z$ in Case~1, $Z_{>T}$ in Case~2), each $g \in G$ misses $\bigcup_{i=1}^T (S + V_i)$ with probability $(1 - |S|/n)^T \le e^{-c k T}$, so the expected number of missed points is at most $n e^{-c k T}$. By \eqref{eq:ZF_size} and Markov's inequality, except with probability at most $e^{-(c T - C_\eta)k} \le e^{-k}$, the missed set $M_{\mathrm{miss}}$ has cardinality strictly smaller than $|Z F|$. When $|M_{\mathrm{miss}}| < |Z F|$, for every $y \in G$ the translate $y - Z F$ cannot lie inside $M_{\mathrm{miss}}$, so there exist $i \in \{1, \dots, T\}$, $v \in A$, and $u \in F$ with $y - Z u = Z v + V_i$, i.e.,
+\begin{equation}
+\label{eq:y_rep}
+y = Z'_i + Z s', \qquad s' = v + w_i + u.
+\end{equation}
+
+In Case~1 ($B \ge 1/\rho$, $D \ge 2$), \eqref{eq:root_div} gives $|w_{i,r}| \le |h_r(X_i)|/D + 1$ for every coordinate $r$, so $\|w_i\|_1 \le 2 C_* k B / D + k$ (and $w_{i,r} \ge 0$ in the directed metric). For reserved coordinates $j \le T$, $b_{i,j} = b'_{i,j} = 0$ gives $w_{i,j} = h_j(X_i)/D \in D\Z \cap [0, 2\rho B/D] \subseteq D\Z \cap [0, \rho B]$. Together with Case~2 ($w_i = 0$), in either case $s'_j \in D\Z \cap [0, 3\rho B]$ for all $j \le T$, and all entries of $s'$ are nonnegative in the directed metric.
+
+Because $b'_j$ vanishes on its first $T$ coordinates, $Z' b'_j = Z b'_j = D Y'_j = D(Z'_j - Z_j)$ for $j \le T$. Hence \eqref{eq:y_rep} rewrites identically under $Z'$ as
+\begin{equation}
+\label{eq:Zprime_rep}
+y = Z'\!\left(e_i + s' - \sum_{j=1}^T \frac{s'_j}{D} b'_j\right).
+\end{equation}
+The subtracted vector $\Delta_{\mathrm{sub}} = \sum_{j=1}^T (s'_j/D) b'_j$ vanishes on reserved coordinates and lies in $\{0, 1, \dots, \lfloor 3 T \rho B \rfloor\}$ on every nonreserved coordinate (since $0 \le s'_j/D \le 3\rho B/D$ and $0 \le b'_{j,r} < D$). Adding the single fixed vector $c_{\mathrm{fix}}$ equal to $0$ on reserved coordinates and $\lfloor 3 T \rho B \rfloor$ on all nonreserved coordinates translates all represented elements by the same group element $Z' c_{\mathrm{fix}}$ (still covering $G$), restores nonnegativity in the directed metric, and satisfies $\|c_{\mathrm{fix}} - \Delta_{\mathrm{sub}}\|_1 \le 3 T \rho k B$. Since $\|u\|_1 \le \eta k B + T\rho B$ and $k \le \rho k B$ in Case~1 (while $w_i = 0$ in Case~2), the total $\ell^1$ norm of $e_i + s' - \Delta_{\mathrm{sub}} + c_{\mathrm{fix}}$ is at most
+\[
+1 + \left(C + \eta + \frac{2 C_*}{D} + 5 T \rho\right) k B.
+\]
+Choosing $\eta < \epsilon/4$, then $T > (C_\eta + 1)/c$, then $D \ge \max(2, 8 C_*/\epsilon)$ and $\rho < \epsilon/(20 T)$ makes the radius at most $(C + \epsilon)k B$ on the event $\{Z\text{ good},\ |M_{\mathrm{miss}}| < |ZF|\}$, which has probability $1 - o(1)$. Since $Z'$ has the original i.i.d.\ uniform law, the lemma follows.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $\epsilon > 0$. By Lemma~\ref{lem:feasible}, $C = a/B + 2\epsilon \le C_*$ is uniformly bounded. Applying Lemma~\ref{lem:amplification} to Lemma~\ref{lem:almost_all} yields $\Prob(D_Z(1) \le k a + 3\epsilon k B) \to 1$. Combining this with monotonicity $D_Z(\beta) \le D_Z(1)$, the deterministic lower bound $D_Z(\beta) \ge k a - o(k B)$ of Lemma~\ref{lem:converse}, and $a \ge c B$ proves \eqref{eq:main_conv} on letting $\epsilon \downarrow 0$. For any fixed $\xi > 0$, Lemma~\ref{lem:converse} applied at arbitrarily small fixed $\beta > 0$ implies that the fraction of vertices closer than $(1-\xi)k a$ tends to $0$ deterministically (uniformly in $Z$), while with probability $1 - o(1)$ no vertex lies farther than $(1+\xi)k a$. This proves the vertex-fraction and uniform-vertex assertions.
+\end{proof}
+
+% ==============================================================================
+\section{Universal Sublogarithmic Constants: Proof of \texorpdfstring{Theorem~\ref{thm:sublog}}{Theorem 1.3}}
+\label{sec:sublog}
+% ==============================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:sublog}]
+Here $k = o(\log n)$ implies $B = n^{1/k} \to \infty$, and $s \asymp k$ gives $s \ge \alpha k$ for a fixed $\alpha > 0$. Let $b = 1$ for $\mathcal{A} = \Z_{\ge 0}$ and $b = 2$ for $\mathcal{A} = \Z$. For $t \downarrow 0$, the partition function $F(t) = \sum_{j \in \mathcal{A}} e^{-t|j|}$ satisfies $F(t) = b/t + O(1)$ and $-F'(t)/F(t) = 1/t + O(1)$. Since $a \ge c B \to \infty$, \eqref{eq:gibbs} at $t = 1/v$ gives $\log B \le H(X) \le 1 + \log(b v) + O(1/v)$ for any feasible $X$ of mean $v = \E|X|$, proving $a \ge (1 - o(1)) B/(b e)$.
+
+For the upper bound, fix $\epsilon > 0$ and define $X \in \mathcal{A}$ with $\Prob(X = j) = e^{-t|j|}/F(t)$ at $t = b e / ((1+\epsilon) B) \to 0$. Then $\E|X| = -F'(t)/F(t) = (1+\epsilon)B/(be) + O(1)$, and
+\[
+H(X) = \log F(t) + t\E|X| = \log B + \log(1+\epsilon) + o(1).
+\]
+We verify feasibility for all large $B$ by splitting $q \ge 2$ at $C B$ for a large constant $C = C(\epsilon)$:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item \emph{Moduli $2 \le q \le C B$:} On $\Z_{\ge 0}$, within each block $\{m q, \dots, (m+1)q - 1\}$ the excess of any residue probability over the block average is bounded by the block range $p_{m q} - p_{(m+1)q - 1}$, whose telescoping sum over $m \ge 0$ is at most $p_0 = 1/F(t) = O_\epsilon(1/B)$ (and symmetrically on $\Z_{<0}$ when $b = 2$). Thus $\max_r \Prob(X \equiv r \bmod q) \le 1/q + C_\epsilon/B$, so the entropy deficit from $\log q$ is at most $\log(1 + C_\epsilon q / B)$. Fix $q_0$ large enough that $\alpha \log q_0 > \log(1 + C_\epsilon C)$; then every $q \in [q_0, C B]$ satisfies $\log(1 + C_\epsilon q/B) \le \alpha \log q \le \delta_q$, while for the finitely many $2 \le q < q_0$, $\log(1 + C_\epsilon q/B) \to 0 < \alpha \log 2 \le \delta_q$ as $B \to \infty$.
+\item \emph{Moduli $q > C B$:} Write $X = q J + R$ where $J = \lfloor X/q + 1/2 \rfloor$ is the nearest integer to $X/q$ and $R \in (-\tfrac{q}{2}, \tfrac{q}{2}]$ is determined by $X \bmod q$. Since $|J| \le 2|X|/q$ pointwise, $\E|J| \le 2\E|X|/q = O_\epsilon(1/C)$. By \eqref{eq:gibbs} on $\Z$, $H(J) \to 0$ uniformly as $C \to \infty$, so choosing $C$ sufficiently large ensures $H(X \bmod q) \ge H(X) - H(J) \ge \log B \ge h_q$ for all large $B$.
+\end{itemize}
+Hence $X$ is feasible, giving $a \le (1 + 2\epsilon)B/(be)$ for large $B$. Sending $\epsilon \downarrow 0$ proves \eqref{eq:sublog_const}.
+\end{proof}
+
+% ==============================================================================
+\section{Group Dependence and Simultaneous Quotient Separation}
+\label{sec:examples}
+% ==============================================================================
+
+\subsection{Elementary Abelian vs.\ Cyclic Groups at Equal Order}
+
+Take $G = \F_2^d$ with $d \le k$ and $d/k \to \theta \in (0, 1]$ under \eqref{eq:regime}. In both metrics, the constraint modulo $2$ forces $H(X \bmod 2) \ge (d/k)\log 2$, so $\Prob(X\text{ odd}) \ge H_2^{-1}(d/k)$, where $H_2$ is the binary entropy in bits inverted on $[0, 1/2]$. The $\operatorname{Bernoulli}(H_2^{-1}(d/k))$ distribution on $\{0, 1\}$ attains all constraints (all even moduli preserve its entropy, and odd moduli have $A_q = 1$), giving the exact value $a(\F_2^d, k, \mathcal{A}) = H_2^{-1}(d/k) \to H_2^{-1}(\theta)$.
+
+By contrast, for the cyclic group $\Z/2^d\Z$ of the same order $n = 2^d$ with $k = d + \lceil\sqrt{d}\rceil$ (so $\theta = 1$, $H_2^{-1}(1) = 1/2$), the nonnegative geometric distribution of mean $1/3$ has entropy $\frac{4}{3}\log\frac{4}{3} + \frac{1}{3}\log 3 > \log 2$ (equivalently $4^4 \cdot 3 = 768 > 2^3 \cdot 3^4 = 648$). By the uniform folding argument of Section~\ref{sec:sublog} for large $q$ and $h_q \le (\log q)/k \to 0$ for fixed $q$, it is feasible for all large $d$, giving $a \le 1/3 < 1/2$. Thus $D_Z$ separates the two equal-order groups by $\Omega(k)$ even at $k = d + \lceil\sqrt{d}\rceil$.
+
+\subsection{Why All Quotient Constraints Must Be Met by One Distribution}
+
+\begin{example}[Strict Separation Between Simultaneous and Separate Quotient Optima]
+\label{ex:simultaneous}
+In the directed metric ($\mathcal{A} = \Z_{\ge 0}$), put $d = k - \lceil\sqrt{k}\rceil$ and define
+\[
+G_k = (\Z/2\Z)^{d-1} \oplus \Z / 2^{2k - d + 1}\Z,
+\]
+so $|G_k| = 2^{2k} = 4^k$, $d(G_k) = d$, and $s = \lceil\sqrt{k}\rceil \to \infty$. For each $q \ge 0$, let $a_q = \inf\{\E X : X \in \Z_{\ge 0},\ H(X \bmod q) \ge h_q\}$ be the single-constraint minimum. Then
+\begin{equation}
+\label{eq:simul_gap}
+\lim_{k \to \infty} \left(\sup_{q \ge 0} a_q\right) = 1, \qquad
+\lim_{k \to \infty} a(G_k, k, \Z_{\ge 0}) = \frac{1}{2} + 2 v > 1,
+\end{equation}
+where $v \in (1/4, \infty)$ is the unique positive root of $g(v) := (1+v)\log(1+v) - v\log v = \log 2$. Numerically, $\frac{1}{2} + 2v \in (1.0876, 1.0878)$, an $8.76\text{--}8.78\%$ increase over the separate-constraint supremum.
+\end{example}
+
+\begin{proof}
+By \eqref{eq:gibbs} at $t = \log(1 + 1/w)$, $g(w) = (1+w)\log(1+w) - w\log w$ is the maximum entropy of a nonnegative integer variable of mean $w$, attained by the geometric distribution, and is strictly increasing. Since $g(1) = \log 4 = \log B$, we have $a_0 = 1$. Moreover $g(1/4) = \frac{1}{4}\log(5^5/2^8) < \log 2$ because $5^5 = 3125 < 4096 = 2^{12}$, so $v > 1/4$ and $\frac{1}{2} + 2v > 1$.
+
+Write any feasible $X \in \Z_{\ge 0}$ as $X = 2 J + R$ with $R \in \{0, 1\}$ and $J \in \Z_{\ge 0}$. The constraint at $q = 2$ enforces $H(R) \ge (d/k)\log 2 = (1 - o(1))\log 2$, forcing $\Prob(R = 1) = \frac{1}{2} + o(1)$ uniformly. Simultaneously, $H(J) \ge H(X) - H(R) \ge \log 4 - \log 2 = \log 2$, forcing $\E J \ge v$. Hence $\E X = 2\E J + \E R \ge 2v + \frac{1}{2} - o(1)$.
+
+Conversely, for odd $q$ we have $A_q = 1$, and for even $q$ with $2$-adic valuation $\nu_2(q) \ge 1$,
+\[
+h_q = \frac{d - 1 + \min\{\nu_2(q), 2k - d + 1\}}{k}\log 2.
+\]
+Thus $h_q > \log 2$ implies $\nu_2(q) \ge k - d + 2 = \lceil\sqrt{k}\rceil + 2$, hence $q \ge 2^{\lceil\sqrt{k}\rceil + 2} \to \infty$. Taking $X = 2 J + R$ with $R \sim \operatorname{Bernoulli}(1/2)$ independent of a geometric $J$ of mean $v + \epsilon$ satisfies $H(X \bmod q) \ge H(R) = \log 2$ for every even $q$, and has full entropy $H(X) = \log 2 + g(v + \epsilon) > \log 4$, which by the uniform nearest-integer folding bound of Section~\ref{sec:sublog} exceeds $\log 4 \ge h_q$ for all $q \ge 2^{\lceil\sqrt{k}\rceil + 2}$ and large $k$. Sending $\epsilon \downarrow 0$ yields $a \to \frac{1}{2} + 2v$.
+
+For the separate minima $a_q$, a fair bit (mean $1/2$) satisfies every $q$ with $h_q \le \log 2$, while a geometric variable of mean $1 + \epsilon$ (entropy $g(1+\epsilon) > \log 4$) satisfies every $q$ with $h_q > \log 2$ (since $q \to \infty$) for large $k$. Together with $a_0 = 1$, this proves $\sup_{q \ge 0} a_q \to 1$. Finally, at $b = 10{,}000$, the sign of $g(r/b) - \log 2$ equals the sign of $(r+b)^{r+b} - 2^b b^b r^r$, which is negative at $r = 2938$ ($\frac{1}{2} + 2r/b = 1.0876$) and positive at $r = 2939$ ($\frac{1}{2} + 2r/b = 1.0878$).
+\end{proof}
+
+% ==============================================================================
+\section{Scope, Prior Work, and Exact-Arithmetic Verification}
+\label{sec:scope}
+% ==============================================================================
+
+\subsection{Relation to Prior Literature and Open Directions}
+
+Conjecture~1 in \S8 of Hermon and Olesker-Taylor~\cite{HOT23} asks for typical-distance concentration across all finite abelian groups in the regime $1 \ll k \lesssim \log|G|$ (and group-independent concentration when $k \ll \log|G|$ with proportional excess rank), followed immediately by the corresponding diameter concentration and typical-distance equivalence questions. Their main theorems in~\cite{HOT23} required stronger rank hypotheses such as $d(G) \ll \log n / \log\log n$ (in the sublogarithmic regime) or $d(G) \le 1$ (at $k \asymp \log n$). Theorems~\ref{thm:main} and~\ref{thm:sublog} remove these structural restrictions completely, requiring only $k - d(G) \to \infty$. The quotient-entropy viewpoint also connects conceptually to the entropic mixing times for random walks on abelian groups developed in~\cite{HOT23b}, though Example~\ref{ex:simultaneous} demonstrates that for metric ball radii the arithmetic constraints must be coupled into a single distribution rather than maximized over quotients separately.
+
+Four directions remain open beyond the scope of \eqref{eq:regime}:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item \emph{Bounded excess rank ($k - d(G) = O(1)$):} When $s$ stays bounded, the probability of generating $G$ stays strictly below $1$ (e.g.\ on $\F_2^d$), and the mixing weight $O(1/s)$ in Lemma~\ref{lem:converse} does not vanish.
+\item \emph{Second-order fluctuations:} Determining the exact additive fluctuations and limiting distributions of $D_Z(\beta) - k a$ below the relative-error scale.
+\item \emph{Superlogarithmic generators ($k \gg \log n$):} Where $B = n^{1/k} \to 1$ and distances drop to $o(k)$ (already largely understood via binomial-ball asymptotics in~\cite{HOT23}).
+\item \emph{General nonabelian groups:} Extending the simultaneous quotient-entropy framework beyond abelian groups.
+\end{enumerate}
+
+\subsection{Exact-Arithmetic Verification Summary}
+
+No proof in this paper relies on numerical or symbolic computation. Independently of the proofs, the companion verification archive (\texttt{Abelian\_Distances\_Replay.zip}) executes pure-integer and rational checks verifying:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item $44{,}800$ modular quotient identities \eqref{eq:arith_id} and $2{,}035$ order-count pairs for \eqref{eq:mod_sum};
+\item $79$ prime-power divisor-cover witnesses for Lemma~\ref{lem:divisor_cover} and $69$ exact entropy-contraction inequalities;
+\item the exact big-integer enclosure $(1.0876, 1.0878)$ and $11{,}457$ quotient checks for Example~\ref{ex:simultaneous};
+\item six exact rational Fourier mean chi-square identities matching \eqref{eq:fourier_l2} across abelian groups of orders $4, 6, 8, 9, 12$, plus exact conditioned critical-quotient chi-square bounds;
+\item exact finite bijections of the random-root coupling \eqref{eq:root_div}--\eqref{eq:Zprime} (including non-invertible $D$), $36{,}864$ multi-reserve carry corrections, and $414{,}736$ directed/undirected amplification and repair identities on a $322$-element group.
+\end{itemize}
+
+
+\subsection*{AI-Assistance Disclosure}
+
+Proof exploration, manuscript drafting, multi-role internal mathematical auditing, and \LaTeX{} typesetting were conducted with AI assistance (large language models). All theorems and proofs in this paper are unconditional and do not rely on numerical or symbolic computation; the accompanying standalone exact-arithmetic verification suite is provided solely as an independent sanity check on finite identities and examples. Independent human peer review and formal historical priority remain unestablished.
+
+\begin{thebibliography}{9}
+
+\bibitem{HOT23}
+J.~Hermon and S.~Olesker-Taylor,
+\emph{Geometry of random Cayley graphs of Abelian groups},
+Ann.\ Appl.\ Probab.\ \textbf{33} (2023), no.~5, 3520--3562.
+\href{https://doi.org/10.1214/22-AAP1899}{doi:10.1214/22-AAP1899},
+\href{https://arxiv.org/abs/2102.02801}{arXiv:2102.02801}.
+
+\bibitem{HOT23b}
+J.~Hermon and S.~Olesker-Taylor,
+\emph{Cutoff for almost all random walks on Abelian groups},
+J.\ Eur.\ Math.\ Soc.\ (JEMS) \textbf{28} (2026), no.~5, 1913--1977.
+\href{https://doi.org/10.4171/JEMS/1743}{doi:10.4171/JEMS/1743},
+\href{https://arxiv.org/abs/2102.02809}{arXiv:2102.02809}.
+
+\end{thebibliography}
+
+\end{document}

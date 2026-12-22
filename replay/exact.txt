@@ -1,0 +1,11 @@
+modular identities 44800 order count pairs 2035
+critical family witnesses 79
+entropy contraction tests 69
+joint cost in (1.0876, 1.0878), quotient tests 11457
+orders (2, 2) mean chi-square 582/1225
+orders (4,) mean chi-square 69/245
+orders (2, 3) mean chi-square 496/1225
+orders (2, 4) mean chi-square 884/1225
+orders (3, 3) mean chi-square 604/1225
+orders (3, 4) mean chi-square 949/1225
+critical projections after conditioning OK

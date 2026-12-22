@@ -1,0 +1,11 @@
+# Research checkpoint · 22 December 2026
+
+**Subject.** Conjecture 1 and the immediately following diameter discussion in §8 of Hermon and Olesker-Taylor, Geometry of random Cayley graphs of Abelian groups, Annals of Applied Probability (2023), DOI 10.1214/22-AAP1899.
+
+**Status.** Self-contained unconditional proof draft. Four specialist AI reviews and one separate skeptical AI review found no substantive gap in the core theorem. The draft includes subsequent clarifications of the finite minimum, quantiles, exceptional probabilities and the ratio off generation. One specialist separately checked the added joint-cost example. The exact verification specialist independently checked the six Fourier fractions and the 322-element correction example. These are internal checks. Human peer review and historical priority remain unestablished.
+
+**Argument to preserve.** The entropy minimization in (1) imposes all constraints on the same law. Lemma 4 gives a deterministic converse. Lemmas 5–6 enforce exact marginal uniformity at the critical orders. Lemma 7 uses separate bounds for critical and other orders. The exponential rate applies to the missed fraction on a high-probability event and is independent of the fixed reservation parameters. Lemma 8 uses that uniformity of the rate to choose the number of shifts. Equations (17)–(20) preserve the generator law unconditionally by using the fallback on bad tuples, while obtaining independent shifts under the indicated conditioning on good data. Theorem 2 evaluates the cost by entropy maximization. The strict comparison in §7 holds by a symbolic inequality even without the numerical enclosure.
+
+**Scope.** The graph has independent uniform generators in a finite abelian group. The result transfers to distinct uniform nonzero generators in the stated regime. It makes no claim about the deterministic prime-column model, bounded excess rank, general nonabelian groups, or lower-order fluctuations. No earlier argument is required as an input.
+
+**External review focus.** Check the order of choices in Lemma 6, the bounds uniform in arbitrarily large group size in (12)–(14), and the change of conditioning between (17) and (18). The replay covers exact finite identities only.
